@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Department;
+use App\Models\Ink;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -42,5 +43,29 @@ class DatabaseSeeder extends Seeder
                 'department_id' => $deptMap['IT']->id ?? null,
             ]
         );
+
+        // 3. Initial Ink Stock (idempotent - firstOrCreate preserves live stock counts)
+        $inks = [
+            [
+                'code' => 'WISE-TN1000',
+                'name' => 'WISE TN-1000 (Black)',
+                'brand' => 'WISE',
+                'model' => 'TN-1000',
+                'color' => 'Black (ดำ)',
+                'color_code' => '#1f2937',
+                'type' => 'Toner Cartridge (เลเซอร์)',
+                'unit' => 'กล่อง',
+                'compatible_printers' => null,
+                'location' => null,
+                'current_stock' => 3,
+                'min_stock' => 2,
+                'price_per_unit' => 0,
+                'notes' => null,
+            ],
+        ];
+
+        foreach ($inks as $inkData) {
+            Ink::firstOrCreate(['code' => $inkData['code']], $inkData);
+        }
     }
 }

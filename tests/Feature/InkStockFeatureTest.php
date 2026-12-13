@@ -283,4 +283,22 @@ class InkStockFeatureTest extends TestCase
         $csvRes = $this->actingAs($this->admin)->get(route('backup.export_inks_csv'));
         $csvRes->assertStatus(200);
     }
+
+    public function test_database_seeder_seeds_initial_inks_without_overwriting_existing_stock(): void
+    {
+        $this->seed();
+
+        $ink = Ink::where('code', 'WISE-TN1000')->first();
+        $this->assertNotNull($ink);
+        $this->assertEquals('WISE', $ink->brand);
+        $this->assertEquals('TN-1000', $ink->model);
+        $this->assertEquals(3, $ink->current_stock);
+        $this->assertEquals('กล่อง', $ink->unit);
+
+        // Simulate stock change and re-seed: existing stock must remain preserved
+        $ink->update(['current_stock' => 1]);
+        $this->seed();
+
+        $this->assertEquals(1, $ink->fresh()->current_stock);
+    }
 }
