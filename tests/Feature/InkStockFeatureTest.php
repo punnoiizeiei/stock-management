@@ -295,6 +295,13 @@ class InkStockFeatureTest extends TestCase
         $this->assertEquals(3, $ink->current_stock);
         $this->assertEquals('กล่อง', $ink->unit);
 
+        $crg325 = Ink::where('code', 'WISE-CRG325')->first();
+        $this->assertNotNull($crg325);
+        $this->assertEquals('WISE', $crg325->brand);
+        $this->assertEquals('CRG325', $crg325->model);
+        $this->assertEquals(2, $crg325->current_stock);
+        $this->assertEquals('กล่อง', $crg325->unit);
+
         // Simulate stock change and re-seed: existing stock must remain preserved
         $ink->update(['current_stock' => 1]);
         $this->seed();

@@ -62,6 +62,22 @@ class DatabaseSeeder extends Seeder
                 'price_per_unit' => 0,
                 'notes' => null,
             ],
+            [
+                'code' => 'WISE-CRG325',
+                'name' => 'WISE CRG325 (Black)',
+                'brand' => 'WISE',
+                'model' => 'CRG325',
+                'color' => 'Black (ดำ)',
+                'color_code' => '#1f2937',
+                'type' => 'Toner Cartridge (เลเซอร์)',
+                'unit' => 'กล่อง',
+                'compatible_printers' => null,
+                'location' => null,
+                'current_stock' => 2,
+                'min_stock' => 1,
+                'price_per_unit' => 0,
+                'notes' => null,
+            ],
         ];
 
         foreach ($inks as $inkData) {
