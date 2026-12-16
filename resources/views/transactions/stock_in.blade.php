@@ -2,12 +2,32 @@
 
 @section('title', 'บันทึกการรับหมึกเข้าสต็อก')
 
+@push('styles')
+<style>
+    .step-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .autocomplete-item.active-highlight {
+        background-color: #f1f5f9 !important;
+        border-left: 3px solid #198754 !important;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-4">
             <div>
-                <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                <h4 class="fw-bold mb-1 d-flex align-items-center gap-2 text-dark">
                     <span class="p-2 bg-success-subtle text-success rounded-3 d-inline-flex">
                         <i class="bi bi-box-arrow-in-down fs-5"></i>
                     </span>
@@ -15,20 +35,21 @@
                 </h4>
                 <p class="text-muted small mb-0">บันทึกการรับหมึกเข้าคลังสินค้า ปรับเพิ่มยอดคงเหลืออัตโนมัติ</p>
             </div>
-            <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> ดูประวัติทั้งหมด
+            <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary btn-sm align-self-start align-self-sm-center">
+                <i class="bi bi-clock-history me-1"></i> ดูประวัติทั้งหมด
             </a>
         </div>
 
-        <div class="card bg-white p-4 shadow-sm">
+        <div class="card p-3 p-md-4">
             <form action="{{ route('transactions.stock_in.store') }}" method="POST" id="stockInForm">
                 @csrf
 
                 <!-- Step 1: Select Ink with Autocomplete -->
-                <div class="mb-4 pb-3 border-bottom">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="form-label fw-bold text-dark fs-6 mb-0">
-                            1. เลือกรุ่นหมึกที่ต้องการรับเข้า <span class="text-danger">*</span>
+                <div class="mb-4 pb-4 border-bottom">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <label for="inkSearchInput" class="form-label fw-bold text-dark fs-6 mb-0 d-flex align-items-center gap-2">
+                            <span class="step-badge bg-success text-white">1</span>
+                            <span>เลือกรุ่นหมึกที่ต้องการรับเข้า <span class="text-danger">*</span></span>
                         </label>
                         <a href="{{ route('inks.create') }}" class="small text-decoration-none text-primary fw-medium" target="_blank">
                             <i class="bi bi-plus-circle me-1"></i> เพิ่มรุ่นหมึกใหม่หากยังไม่มีในระบบ
@@ -41,21 +62,20 @@
                             <span class="input-group-text bg-white border-end-0 text-muted">
                                 <i class="bi bi-search"></i>
                             </span>
-                            <input type="text" 
-                                   id="inkSearchInput" 
-                                   class="form-control border-start-0 @error('ink_id') is-invalid @enderror" 
-                                   placeholder="🔍 คลิกหรือพิมพ์ค้นหารหัสหมึก, ยี่ห้อ, รุ่น, หรือเครื่องพิมพ์ เช่น 003, Canon, Brother, L3110..." 
+                            <input type="text"
+                                   id="inkSearchInput"
+                                   class="form-control border-start-0 @error('ink_id') is-invalid @enderror"
+                                   placeholder="พิมพ์ค้นหารหัสหมึก, ยี่ห้อ, รุ่น, หรือเครื่องพิมพ์ เช่น TN-1000, WISE..."
                                    autocomplete="off">
                             <button class="btn btn-outline-secondary d-none" type="button" id="clearInkBtn" title="ล้างการเลือกเพื่อเลือกใหม่">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
-                        
+
                         <!-- Autocomplete Suggestions List -->
-                        <div id="inkSuggestions" 
-                             class="position-absolute w-100 bg-white border rounded-3 shadow-lg p-0 mt-1 d-none" 
-                             style="top: 100%; left: 0; max-height: 380px; overflow-y: auto; z-index: 1050; display: none;">
-                            <!-- Populated dynamically via JS -->
+                        <div id="inkSuggestions"
+                             class="position-absolute w-100 bg-white border rounded-3 shadow-lg p-0 mt-1 d-none"
+                             style="top: 100%; left: 0; max-height: 360px; overflow-y: auto; z-index: 1050; display: none;">
                         </div>
                     </div>
                     @error('ink_id') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
@@ -64,7 +84,7 @@
                     <select name="ink_id" id="inkSelect" class="d-none" required>
                         <option value="">-- กรุณาเลือกรุ่นหมึกพิมพ์ --</option>
                         @foreach($inks as $ink)
-                            <option value="{{ $ink->id }}" 
+                            <option value="{{ $ink->id }}"
                                     data-code="{{ $ink->code }}"
                                     data-stock="{{ $ink->current_stock }}"
                                     data-unit="{{ $ink->unit }}"
@@ -83,7 +103,7 @@
                     <!-- Dynamic Ink Info Box -->
                     <div id="inkInfoBox" class="mt-3 p-3 bg-light rounded-3 border d-none">
                         <div class="row g-2 align-items-center">
-                            <div class="col-md-7">
+                            <div class="col-md-8">
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <span id="previewColorDot" class="badge-color-dot" style="width: 14px; height: 14px;"></span>
                                     <strong id="previewModel" class="fs-6 text-dark"></strong>
@@ -91,12 +111,12 @@
                                 </div>
                                 <div class="small text-muted" id="previewPrinters"></div>
                                 <div class="small text-secondary mt-1">
-                                    <i class="bi bi-geo-alt"></i> นำไปจัดเก็บที่: <span id="previewLocation" class="fw-medium text-dark"></span>
+                                    <i class="bi bi-geo-alt me-1"></i>นำไปจัดเก็บที่: <span id="previewLocation" class="fw-medium text-dark"></span>
                                 </div>
                             </div>
-                            <div class="col-md-5 text-md-end border-start-md">
+                            <div class="col-md-4 text-md-end">
                                 <div class="text-muted small">ยอดคงเหลือก่อนรับเข้า</div>
-                                <div class="fs-4 fw-bold text-dark" id="previewStockText"></div>
+                                <div class="fs-4 fw-bold text-dark tabular-nums" id="previewStockText"></div>
                             </div>
                         </div>
                     </div>
@@ -105,27 +125,32 @@
                 <!-- Step 2: Receiving Details -->
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label fw-bold text-dark fs-6 mb-0">
-                            2. ข้อมูลการรับเข้า
+                        <label class="form-label fw-bold text-dark fs-6 mb-1 d-flex align-items-center gap-2">
+                            <span class="step-badge bg-success text-white">2</span>
+                            <span>ข้อมูลการรับเข้า</span>
                         </label>
                     </div>
 
-                    <!-- Quantity -->
+                    <!-- Quantity with Stepper -->
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">จำนวนที่รับเข้า <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="number" name="quantity" id="quantityInput" value="{{ old('quantity', 1) }}" min="1" class="form-control form-control-lg @error('quantity') is-invalid @enderror" required>
-                            <span class="input-group-text bg-light fw-medium" id="unitLabel">ตลับ/ขวด</span>
+                        <label for="quantityInput" class="form-label fw-semibold small text-muted">จำนวนที่รับเข้า <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-lg">
+                            <button type="button" class="btn btn-outline-secondary px-3" id="qtyMinusBtn" title="ลดจำนวน">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" name="quantity" id="quantityInput" value="{{ old('quantity', 1) }}" min="1" class="form-control text-center fw-bold tabular-nums @error('quantity') is-invalid @enderror" required>
+                            <button type="button" class="btn btn-outline-secondary px-3" id="qtyPlusBtn" title="เพิ่มจำนวน">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <span class="input-group-text bg-light fw-medium fs-6" id="unitLabel">ตลับ/กล่อง</span>
                         </div>
-                        <div class="form-text text-success" id="newStockPreview">
-                            <!-- JS calculated new total -->
-                        </div>
-                        @error('quantity') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="form-text text-success" id="newStockPreview"></div>
+                        @error('quantity') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
 
                     <!-- Department / Source -->
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">แผนกผู้รับผิดชอบ / จัดซื้อ</label>
+                        <label for="departmentSelect" class="form-label fw-semibold small text-muted">แผนกผู้รับผิดชอบ / จัดซื้อ</label>
                         <select name="department_id" id="departmentSelect" class="form-select form-select-lg">
                             <option value="">-- ไม่ระบุ / จัดซื้อทั่วไป --</option>
                             @foreach($departments as $dept)
@@ -138,37 +163,37 @@
 
                     <!-- Receiver Name -->
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">ชื่อผู้รับเข้า / ตรวจรับ <span class="text-danger">*</span></label>
+                        <label for="personNameInput" class="form-label fw-semibold small text-muted">ชื่อผู้รับเข้า / ตรวจรับ <span class="text-danger">*</span></label>
                         <input type="text" name="person_name" id="personNameInput" value="{{ old('person_name', auth()->user()?->name) }}" class="form-control form-control-lg @error('person_name') is-invalid @enderror" placeholder="ชื่อ-นามสกุล ผู้ตรวจรับ" required>
                         @error('person_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <!-- PO / Invoice Reference -->
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">เลขที่ใบสั่งซื้อ (PO) / ใบส่งของ / ใบกำกับภาษี</label>
+                        <label for="referenceNoInput" class="form-label fw-semibold small text-muted">เลขที่ใบสั่งซื้อ (PO) / ใบส่งของ / ใบกำกับภาษี</label>
                         <input type="text" name="reference_no" id="referenceNoInput" value="{{ old('reference_no') }}" class="form-control" placeholder="เช่น PO-69108, INV-2026/045">
                     </div>
 
                     <!-- Action Date -->
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">วันที่รับเข้าพัสดุ <span class="text-danger">*</span></label>
+                        <label for="actionDateInput" class="form-label fw-semibold small text-muted">วันที่รับเข้าพัสดุ <span class="text-danger">*</span></label>
                         <input type="date" name="action_date" id="actionDateInput" value="{{ old('action_date', date('Y-m-d')) }}" class="form-control @error('action_date') is-invalid @enderror" required>
                         @error('action_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <!-- Notes -->
                     <div class="col-12">
-                        <label class="form-label fw-semibold">หมายเหตุ / ข้อมูลผู้จำหน่าย (Supplier)</label>
-                        <textarea name="notes" id="notesInput" rows="2" class="form-control" placeholder="เช่น ซื้อจาก บจก. สยามออฟฟิศ, สินค้าล็อตใหม่วันหมดอายุ 2028">{{ old('notes') }}</textarea>
+                        <label for="notesInput" class="form-label fw-semibold small text-muted">หมายเหตุ / ข้อมูลผู้จำหน่าย (Supplier)</label>
+                        <textarea name="notes" id="notesInput" rows="2" class="form-control" placeholder="เช่น ชื่อร้านค้า, เลขที่ล็อตสินค้า">{{ old('notes') }}</textarea>
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                    <span class="text-muted small">ระบบจะเพิ่มยอดเข้าสู่คลังสินค้าทันทีหลังจากบันทึก</span>
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-4 pt-3 border-top">
+                    <span class="text-muted small"><i class="bi bi-shield-check text-success me-1"></i> ระบบจะแสดงหน้าต่างสรุปให้ตรวจสอบก่อนเพิ่มยอดเข้าคลัง</span>
                     <div class="d-flex gap-2">
                         <a href="{{ route('dashboard') }}" class="btn btn-light border px-4">ยกเลิก</a>
-                        <button type="button" id="openConfirmModalBtn" class="btn btn-success px-4 fw-bold">
-                            <i class="bi bi-save me-1"></i> ยืนยันการรับเข้าสต็อก
+                        <button type="button" id="openConfirmModalBtn" class="btn btn-success px-4 fw-bold shadow-sm">
+                            <i class="bi bi-save me-1"></i> ตรวจสอบ & รับเข้าสต็อก
                         </button>
                     </div>
                 </div>
@@ -180,7 +205,7 @@
 <!-- Confirmation Popup (Modal) -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem; overflow: hidden;">
             <div class="modal-header bg-success-subtle text-dark border-0 py-3">
                 <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="confirmModalLabel">
                     <i class="bi bi-box-arrow-in-down text-success fs-4"></i>
@@ -189,7 +214,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <p class="text-muted small mb-3">กรุณาตรวจสอบข้อมูลการรับเข้าสต็อกให้ถูกต้องก่อนยืนยันบันทึกข้อมูล:</p>
+                <p class="text-muted small mb-3">กรุณาตรวจสอบรายละเอียดด้านล่างให้ถูกต้องก่อนกดยืนยัน:</p>
 
                 <div class="card bg-light border p-3 rounded-3 mb-3">
                     <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
@@ -198,10 +223,10 @@
                     </div>
                     <div class="row g-2 small">
                         <div class="col-5 text-muted">จำนวนที่รับเข้า:</div>
-                        <div class="col-7 fw-bold text-success fs-6" id="modalQuantity"></div>
+                        <div class="col-7 fw-bold text-success fs-6 tabular-nums" id="modalQuantity"></div>
 
                         <div class="col-5 text-muted">ยอดหลังรับเข้า:</div>
-                        <div class="col-7 fw-bold text-dark fs-6" id="modalNewTotal"></div>
+                        <div class="col-7 fw-bold text-dark fs-6 tabular-nums" id="modalNewTotal"></div>
 
                         <div class="col-5 text-muted">ผู้รับเข้า/ตรวจรับ:</div>
                         <div class="col-7 fw-bold text-dark" id="modalPerson"></div>
@@ -224,7 +249,7 @@
             </div>
             <div class="modal-footer border-0 pt-0 px-4 pb-4">
                 <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">
-                    <i class="bi bi-arrow-left"></i> ย้อนกลับไปแก้ไข
+                    <i class="bi bi-arrow-left"></i> แก้ไขข้อมูล
                 </button>
                 <button type="button" id="confirmSubmitBtn" class="btn btn-success fw-bold px-4">
                     <i class="bi bi-save me-1"></i> ยืนยันบันทึกข้อมูล
@@ -251,12 +276,13 @@
         const previewStockText = document.getElementById('previewStockText');
         const unitLabel = document.getElementById('unitLabel');
         const quantityInput = document.getElementById('quantityInput');
+        const qtyMinusBtn = document.getElementById('qtyMinusBtn');
+        const qtyPlusBtn = document.getElementById('qtyPlusBtn');
         const newStockPreview = document.getElementById('newStockPreview');
         const openConfirmModalBtn = document.getElementById('openConfirmModalBtn');
         const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
         const stockInForm = document.getElementById('stockInForm');
 
-        // Modal Elements
         const confirmModalEl = document.getElementById('confirmModal');
         const confirmModal = new bootstrap.Modal(confirmModalEl);
         const modalColorDot = document.getElementById('modalColorDot');
@@ -270,6 +296,7 @@
 
         let currentStockAvailable = 0;
         let currentUnit = 'ตลับ';
+        let highlightedIndex = -1;
 
         function showSuggestions() {
             inkSuggestions.classList.remove('d-none');
@@ -279,9 +306,9 @@
         function hideSuggestions() {
             inkSuggestions.classList.add('d-none');
             inkSuggestions.style.display = 'none';
+            highlightedIndex = -1;
         }
 
-        // Build search items list
         const inkItems = [];
         Array.from(inkSelect.options).forEach(opt => {
             if (!opt.value) return;
@@ -302,12 +329,14 @@
         });
 
         function renderSuggestions(query = '') {
+            highlightedIndex = -1;
+
             if (inkItems.length === 0) {
                 inkSuggestions.innerHTML = `
                     <div class="p-4 text-center">
                         <i class="bi bi-inbox text-warning fs-1 d-block mb-2"></i>
                         <div class="fw-bold text-dark mb-1">ยังไม่มีรายการหมึกพิมพ์ในระบบ</div>
-                        <p class="small text-muted mb-3">เนื่องจากเชื่อมต่อ Database Cloud ใหม่ กรุณาเพิ่มรุ่นหมึกก่อนครับ</p>
+                        <p class="small text-muted mb-3">กรุณาเพิ่มรุ่นหมึกก่อนรับเข้าสต็อก</p>
                         <a href="{{ route('inks.create') }}" class="btn btn-sm btn-primary">
                             <i class="bi bi-plus-circle me-1"></i> คลิกเพื่อเพิ่มรุ่นหมึกพิมพ์ใหม่
                         </a>
@@ -318,8 +347,8 @@
             }
 
             query = query.trim().toLowerCase();
-            const filtered = query === '' 
-                ? inkItems 
+            const filtered = query === ''
+                ? inkItems
                 : inkItems.filter(item => item.searchText.includes(query));
 
             if (filtered.length === 0) {
@@ -339,18 +368,18 @@
             let html = '<div class="list-group list-group-flush">';
             filtered.forEach(item => {
                 html += `
-                    <button type="button" 
-                            class="list-group-item list-group-item-action p-2 px-3 d-flex justify-content-between align-items-center" 
+                    <button type="button"
+                            class="list-group-item list-group-item-action autocomplete-item p-2 px-3 d-flex justify-content-between align-items-center"
                             data-ink-id="${item.id}">
                         <div class="d-flex align-items-center gap-2 text-start">
                             <span class="badge-color-dot" style="width: 12px; height: 12px; background-color: ${item.colorCode};"></span>
                             <div>
                                 <div class="fw-semibold text-dark">
-                                    <span class="text-primary">[${escapeHtml(item.code)}]</span> ${escapeHtml(item.brand)} ${escapeHtml(item.model)} 
+                                    <span class="text-primary font-monospace small">[${escapeHtml(item.code)}]</span> ${escapeHtml(item.brand)} ${escapeHtml(item.model)}
                                     <span class="text-muted small">(${escapeHtml(item.color)})</span>
                                 </div>
-                                <div class="small text-muted" style="font-size: 0.8rem;">
-                                    <i class="bi bi-printer"></i> ${escapeHtml(item.printers || 'ไม่ระบุรุ่น')}
+                                <div class="small text-muted" style="font-size: 0.78rem;">
+                                    <i class="bi bi-printer"></i> ${escapeHtml(item.printers || 'ไม่ระบุเครื่องพิมพ์ที่รองรับ')}
                                 </div>
                             </div>
                         </div>
@@ -364,6 +393,17 @@
 
             inkSuggestions.innerHTML = html;
             showSuggestions();
+        }
+
+        function updateHighlight(items) {
+            items.forEach((el, idx) => {
+                if (idx === highlightedIndex) {
+                    el.classList.add('active-highlight');
+                    el.scrollIntoView({ block: 'nearest' });
+                } else {
+                    el.classList.remove('active-highlight');
+                }
+            });
         }
 
         function selectInk(id) {
@@ -411,7 +451,7 @@
             previewBrand.textContent = brand;
             previewPrinters.innerHTML = '<i class="bi bi-printer me-1"></i> รองรับ: ' + escapeHtml(printers);
             previewLocation.textContent = location;
-            previewStockText.innerHTML = `${stock} <span class="fs-6 text-muted">${unit}</span>`;
+            previewStockText.innerHTML = `${stock} <span class="fs-6 text-muted">${escapeHtml(unit)}</span>`;
             unitLabel.textContent = unit;
 
             inkInfoBox.classList.remove('d-none');
@@ -421,7 +461,11 @@
         function calcNewTotal() {
             const added = parseInt(quantityInput.value || 0);
             const total = currentStockAvailable + added;
-            newStockPreview.innerHTML = `<i class="bi bi-arrow-up-circle"></i> หลังรับเข้า ยอดจะเพิ่มเป็น <strong>${total} ${currentUnit}</strong>`;
+            if (inkSelect.value) {
+                newStockPreview.innerHTML = `<i class="bi bi-arrow-up-circle"></i> หลังรับเข้า ยอดจะเพิ่มเป็น <strong>${total} ${escapeHtml(currentUnit)}</strong>`;
+            } else {
+                newStockPreview.textContent = '';
+            }
         }
 
         function escapeHtml(text) {
@@ -429,6 +473,20 @@
             div.textContent = text || '';
             return div.innerHTML;
         }
+
+        qtyMinusBtn.addEventListener('click', function () {
+            const current = parseInt(quantityInput.value || 1);
+            if (current > 1) {
+                quantityInput.value = current - 1;
+                calcNewTotal();
+            }
+        });
+
+        qtyPlusBtn.addEventListener('click', function () {
+            const current = parseInt(quantityInput.value || 1);
+            quantityInput.value = current + 1;
+            calcNewTotal();
+        });
 
         inkSearchInput.addEventListener('input', function () {
             renderSuggestions(this.value);
@@ -443,6 +501,29 @@
 
         inkSearchInput.addEventListener('click', function () {
             renderSuggestions(this.value);
+        });
+
+        inkSearchInput.addEventListener('keydown', function (e) {
+            const selectable = Array.from(inkSuggestions.querySelectorAll('[data-ink-id]'));
+            if (selectable.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                highlightedIndex = (highlightedIndex + 1) % selectable.length;
+                updateHighlight(selectable);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                highlightedIndex = (highlightedIndex - 1 + selectable.length) % selectable.length;
+                updateHighlight(selectable);
+            } else if (e.key === 'Enter' && !inkSuggestions.classList.contains('d-none')) {
+                e.preventDefault();
+                const target = highlightedIndex >= 0 ? selectable[highlightedIndex] : selectable[0];
+                if (target) {
+                    selectInk(target.getAttribute('data-ink-id'));
+                }
+            } else if (e.key === 'Escape') {
+                hideSuggestions();
+            }
         });
 
         document.addEventListener('click', function (e) {
@@ -461,7 +542,6 @@
         clearInkBtn.addEventListener('click', clearSelectedInk);
         quantityInput.addEventListener('input', calcNewTotal);
 
-        // Open Confirmation Modal
         openConfirmModalBtn.addEventListener('click', function () {
             if (!inkSelect.value) {
                 alert('กรุณาเลือกรุ่นหมึกพิมพ์ที่ต้องการรับเข้าก่อนครับ');

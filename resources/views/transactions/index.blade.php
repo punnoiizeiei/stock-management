@@ -5,11 +5,11 @@
 @section('content')
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+        <h4 class="fw-bold mb-1 d-flex align-items-center gap-2 text-dark">
             <i class="bi bi-clock-history text-primary"></i>
-            ประวัติการเบิก-รับหมึกพิมพ์ (Transaction History)
+            ประวัติการเบิก-รับหมึกพิมพ์
         </h4>
-        <p class="text-muted small mb-0">ตรวจสอบและค้นหารายการเบิกจ่ายและรับเข้าสต็อกย้อนหลัง พร้อมพิมพ์ใบเบิก/ใบเสร็จ</p>
+        <p class="text-muted small mb-0">ตรวจสอบรายการเบิกจ่ายและรับเข้าสต็อกย้อนหลัง พร้อมพิมพ์เอกสารใบสำคัญ</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         @if(auth()->check() && auth()->user()->isAdmin())
@@ -17,38 +17,40 @@
                 <i class="bi bi-trash3"></i> ล้างประวัติ / เริ่มนับ 1 ใหม่
             </button>
         @endif
-        <a href="{{ route('transactions.stock_out') }}" class="btn btn-warning text-dark fw-semibold shadow-sm">
-            <i class="bi bi-box-arrow-up-right me-1"></i> เบิกหมึก
+        <a href="{{ route('transactions.stock_out') }}" class="btn btn-amber shadow-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-box-arrow-up-right"></i> เบิกหมึก
         </a>
-        <a href="{{ route('transactions.stock_in') }}" class="btn btn-success fw-semibold shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i> รับหมึกเข้า
-        </a>
+        @if(auth()->check() && auth()->user()->isAdmin())
+            <a href="{{ route('transactions.stock_in') }}" class="btn btn-success fw-semibold shadow-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-circle"></i> รับหมึกเข้า
+            </a>
+        @endif
     </div>
 </div>
 
 <!-- Search & Filters -->
-<div class="card bg-white p-3 mb-4">
+<div class="card p-3 mb-4">
     <form action="{{ route('transactions.index') }}" method="GET" class="row g-2 align-items-end">
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold text-muted">ค้นหาทั่วไป</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="เลขที่, ผู้ทำรายการ, PO, เครื่องพิมพ์...">
+        <div class="col-md-4 col-lg-3">
+            <label class="form-label small fw-semibold text-muted mb-1">ค้นหาทั่วไป</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="เลขที่, ชื่อผู้เบิก, PO...">
             </div>
         </div>
 
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold text-muted">ประเภทรายการ</label>
-            <select name="type" class="form-select">
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label small fw-semibold text-muted mb-1">ประเภทรายการ</label>
+            <select name="type" class="form-select form-select-sm">
                 <option value="">-- ทั้งหมด --</option>
-                <option value="out" {{ request('type') == 'out' ? 'selected' : '' }}>📤 เบิกใช้งาน (Stock Out)</option>
-                <option value="in" {{ request('type') == 'in' ? 'selected' : '' }}>📥 รับเข้าสต็อก (Stock In)</option>
+                <option value="out" {{ request('type') == 'out' ? 'selected' : '' }}>เบิกใช้งาน (Stock Out)</option>
+                <option value="in" {{ request('type') == 'in' ? 'selected' : '' }}>รับเข้าสต็อก (Stock In)</option>
             </select>
         </div>
 
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold text-muted">รุ่นหมึก</label>
-            <select name="ink_id" class="form-select">
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label small fw-semibold text-muted mb-1">รุ่นหมึก</label>
+            <select name="ink_id" class="form-select form-select-sm">
                 <option value="">-- ทุกรุ่น --</option>
                 @foreach($inks as $ink)
                     <option value="{{ $ink->id }}" {{ request('ink_id') == $ink->id ? 'selected' : '' }}>
@@ -58,9 +60,9 @@
             </select>
         </div>
 
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold text-muted">แผนก / ฝ่าย</label>
-            <select name="department_id" class="form-select">
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label small fw-semibold text-muted mb-1">แผนก / ฝ่าย</label>
+            <select name="department_id" class="form-select form-select-sm">
                 <option value="">-- ทุกแผนก --</option>
                 @foreach($departments as $dept)
                     <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
@@ -70,56 +72,47 @@
             </select>
         </div>
 
-        <div class="col-md-3 d-flex gap-2">
-            <div class="flex-grow-1">
-                <label class="form-label small fw-semibold text-muted">ตั้งแต่วันที่</label>
-                <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control">
-            </div>
-            <div class="flex-grow-1">
-                <label class="form-label small fw-semibold text-muted">ถึงวันที่</label>
-                <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control">
-            </div>
-            <div>
-                <label class="form-label small fw-semibold text-transparent d-block">ค้นหา</label>
-                <button type="submit" class="btn btn-dark" title="กรองข้อมูล">
+        <div class="col-md-8 col-lg-3">
+            <label class="form-label small fw-semibold text-muted mb-1">ช่วงวันที่ทำรายการ</label>
+            <div class="d-flex gap-1">
+                <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm" title="ตั้งแต่วันที่">
+                <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm" title="ถึงวันที่">
+                <button type="submit" class="btn btn-dark btn-sm px-3" title="กรองข้อมูล">
                     <i class="bi bi-funnel"></i>
                 </button>
-            </div>
-            @if(request()->hasAny(['search', 'type', 'ink_id', 'department_id', 'date_from', 'date_to']))
-                <div>
-                    <label class="form-label small fw-semibold text-transparent d-block">ล้าง</label>
-                    <a href="{{ route('transactions.index') }}" class="btn btn-light border" title="ล้างตัวกรอง">
+                @if(request()->hasAny(['search', 'type', 'ink_id', 'department_id', 'date_from', 'date_to']))
+                    <a href="{{ route('transactions.index') }}" class="btn btn-light btn-sm border" title="ล้างตัวกรอง">
                         <i class="bi bi-x-lg"></i>
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
     </form>
 </div>
 
 <!-- Transactions Table -->
-<div class="card bg-white">
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
-                    <th style="width: 140px;">วันที่ / เลขที่รายการ</th>
-                    <th style="width: 110px;">ประเภท</th>
-                    <th>รายการหมึกพิมพ์</th>
-                    <th class="text-center" style="width: 100px;">จำนวน</th>
-                    <th class="text-center" style="width: 130px;">สต็อก (ก่อน &rarr; หลัง)</th>
+                    <th>วันที่ / เลขที่เอกสาร</th>
+                    <th>ประเภท</th>
+                    <th>รุ่นหมึกพิมพ์</th>
+                    <th class="text-center">จำนวน</th>
+                    <th class="text-center">คงเหลือ (ก่อน &rarr; หลัง)</th>
                     <th>ผู้ทำรายการ</th>
-                    <th>แผนก / ปลายทาง</th>
-                    <th>เลขอ้างอิง / หมายเหตุ</th>
-                    <th class="text-center" style="width: 90px;">เอกสาร</th>
+                    <th>แผนก / เครื่องพิมพ์</th>
+                    <th>อ้างอิง / หมายเหตุ</th>
+                    <th class="text-end pe-3">จัดการ</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($transactions as $tx)
                     <tr>
                         <td>
-                            <div class="fw-bold text-dark">{{ $tx->action_date->format('d/m/Y') }}</div>
-                            <span class="text-muted small" style="font-size: 0.78rem;">{{ $tx->transaction_code }}</span>
+                            <div class="fw-semibold text-dark tabular-nums">{{ $tx->action_date->format('d/m/Y') }}</div>
+                            <span class="text-muted font-monospace" style="font-size: 0.76rem;">{{ $tx->transaction_code }}</span>
                         </td>
                         <td>
                             <span class="badge {{ $tx->type_badge_class }} py-1 px-2">
@@ -130,9 +123,13 @@
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge-color-dot" style="background-color: {{ $tx->ink->color_code ?? '#222' }}"></span>
                                 <div>
-                                    <a href="{{ route('inks.show', $tx->ink) }}" class="fw-semibold text-decoration-none text-dark">
-                                        {{ $tx->ink->model ?? 'ไม่ระบุ' }}
-                                    </a>
+                                    @if($tx->ink)
+                                        <a href="{{ route('inks.show', $tx->ink) }}" class="fw-semibold text-decoration-none text-dark">
+                                            {{ $tx->ink->model }}
+                                        </a>
+                                    @else
+                                        <span class="text-muted">ไม่ระบุ</span>
+                                    @endif
                                     <small class="text-muted d-block" style="font-size: 0.75rem;">
                                         {{ $tx->ink->brand ?? '' }} &bull; {{ $tx->ink->name ?? '' }}
                                     </small>
@@ -140,25 +137,25 @@
                             </div>
                         </td>
                         <td class="text-center">
-                            <span class="fs-6 fw-bold {{ $tx->type === 'in' ? 'text-success' : 'text-primary' }}">
+                            <span class="fs-6 fw-bold tabular-nums {{ $tx->type === 'in' ? 'text-success' : 'text-primary' }}">
                                 {{ $tx->type === 'in' ? '+' : '-' }}{{ $tx->quantity }}
                             </span>
                             <small class="text-muted d-block" style="font-size: 0.72rem;">{{ $tx->ink->unit ?? 'หน่วย' }}</small>
                         </td>
-                        <td class="text-center small">
+                        <td class="text-center small tabular-nums">
                             <span class="text-muted">{{ $tx->stock_before }}</span>
                             <i class="bi bi-arrow-right text-muted mx-1"></i>
                             <strong class="{{ $tx->stock_after <= 0 ? 'text-danger' : 'text-dark' }}">{{ $tx->stock_after }}</strong>
                         </td>
                         <td>
                             <div class="fw-medium text-dark">{{ $tx->person_name }}</div>
-                            <small class="text-muted" style="font-size: 0.75rem;">{{ $tx->type === 'in' ? 'ผู้รับพัสดุ' : 'ผู้ขอเบิก' }}</small>
+                            <small class="text-muted" style="font-size: 0.75rem;">{{ $tx->type === 'in' ? 'ผู้ตรวจรับ' : 'ผู้ขอเบิก' }}</small>
                         </td>
                         <td>
-                            <span class="badge bg-light text-dark border">{{ $tx->department_name ?: 'ไม่ระบุ' }}</span>
+                            <span class="badge bg-light text-dark border fw-normal">{{ $tx->department_name ?: 'ไม่ระบุ' }}</span>
                             @if($tx->printer_target)
                                 <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">
-                                    <i class="bi bi-printer"></i> {{ $tx->printer_target }}
+                                    <i class="bi bi-printer me-1"></i>{{ $tx->printer_target }}
                                 </small>
                             @endif
                         </td>
@@ -172,7 +169,7 @@
                                 {{ $tx->notes ?: '-' }}
                             </div>
                         </td>
-                        <td class="text-center text-nowrap">
+                        <td class="text-end pe-3 text-nowrap">
                             <a href="{{ route('transactions.show', $tx) }}" class="btn btn-sm btn-outline-primary py-1 px-2" title="ดู / พิมพ์ใบสำคัญ">
                                 <i class="bi bi-receipt"></i> สลิป
                             </a>
@@ -190,7 +187,7 @@
                 @empty
                     <tr>
                         <td colspan="9" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
                             ไม่พบรายการประวัติการเบิก-รับ ตามเงื่อนไขที่ค้นหา
                         </td>
                     </tr>
@@ -227,9 +224,7 @@
                         <strong>คำเตือน:</strong> ข้อมูลประวัติการเบิกและการรับหมึกทั้งหมดจะถูกลบออกจากฐานข้อมูลอย่างถาวร
                     </div>
 
-                    <p class="text-dark small mb-3">
-                        เมื่อยืนยันแล้ว ระบบจะ:
-                    </p>
+                    <p class="text-dark small mb-2">เมื่อยืนยันแล้ว ระบบจะ:</p>
                     <ul class="text-muted small ps-3 mb-3">
                         <li>ลบรายการประวัติการเบิก-รับหมึกทั้งหมด</li>
                         <li><strong>รีเซ็ตการนับเลขที่เอกสารกลับไปเริ่มต้นที่ 1</strong> (เช่น <code>REQ-{{ date('Ymd') }}-0001</code> หรือ <code>RC-{{ date('Ymd') }}-0001</code>)</li>
@@ -255,4 +250,3 @@
 </div>
 @endif
 @endsection
-

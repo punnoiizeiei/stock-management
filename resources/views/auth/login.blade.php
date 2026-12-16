@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เข้าสู่ระบบ - ระบบจัดการสต็อกและเบิก-รับหมึกพิมพ์</title>
+    <title>เข้าสู่ระบบผู้ดูแล - บริษัท บิ๊กล็อต โฮมโปรดักส์ จำกัด</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
 
     <!-- Google Fonts: Prompt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +18,7 @@
     <style>
         body {
             font-family: 'Prompt', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 70%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -26,17 +27,23 @@
         }
 
         .auth-card {
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 1.25rem;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
             overflow: hidden;
             width: 100%;
-            max-width: 440px;
+            max-width: 430px;
         }
 
         .form-control {
             border-radius: 0.6rem;
             padding: 0.65rem 0.9rem;
+            border-color: #cbd5e1;
+        }
+
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         .btn {
@@ -52,9 +59,9 @@
     <div class="card-body p-4 p-sm-5">
         <!-- Logo & Header -->
         <div class="text-center mb-4">
-            <img src="{{ asset('images/logo.jpg') }}" alt="โลโก้ บริษัท บิ๊กล็อต โฮมโปรดักส์ จำกัด" class="rounded-4 shadow-sm mb-3" style="height: 76px; width: auto; object-fit: cover;">
+            <img src="{{ asset('images/logo.jpg') }}" alt="โลโก้ บริษัท บิ๊กล็อต โฮมโปรดักส์ จำกัด" class="rounded-4 shadow-sm border mb-3" style="height: 72px; width: auto; object-fit: cover;">
             <h5 class="fw-bold mb-1 text-dark">บริษัท บิ๊กล็อต โฮมโปรดักส์ จำกัด</h5>
-            <p class="text-muted small mb-0">ระบบจัดการสต็อกและเบิก-รับหมึกพิมพ์ (ผู้ดูแลระบบ)</p>
+            <p class="text-muted small mb-0">เข้าสู่ระบบสำหรับผู้ดูแลคลัง (Admin)</p>
         </div>
 
         @if(session('success'))
@@ -83,18 +90,21 @@
             @csrf
 
             <div class="mb-3">
-                <label class="form-label fw-semibold small text-muted">อีเมล (Email)</label>
+                <label for="emailInput" class="form-label fw-semibold small text-muted">อีเมล (Email)</label>
                 <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
                     <input type="email" name="email" id="emailInput" value="{{ old('email') }}" class="form-control border-start-0" placeholder="admin@stock.com" required autofocus>
                 </div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-semibold small text-muted">รหัสผ่าน (Password)</label>
+                <label for="passwordInput" class="form-label fw-semibold small text-muted">รหัสผ่าน (Password)</label>
                 <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
-                    <input type="password" name="password" id="passwordInput" class="form-control border-start-0" placeholder="••••••••" required>
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                    <input type="password" name="password" id="passwordInput" class="form-control border-start-0 border-end-0" placeholder="••••••••" required>
+                    <button type="button" class="btn btn-outline-secondary border-start-0 bg-light text-muted" id="togglePasswordBtn" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                    </button>
                 </div>
             </div>
 
@@ -114,13 +124,27 @@
 
         <div class="text-center mt-3 pt-3 border-top">
             <a href="{{ route('dashboard') }}" class="small text-decoration-none text-muted">
-                <i class="bi bi-arrow-left me-1"></i> กลับสู่หน้าหลัก (ไปเบิกหมึก)
+                <i class="bi bi-arrow-left me-1"></i> กลับสู่หน้าหลัก (พนักงานเบิกหมึกไม่ต้องล็อกอิน)
             </a>
         </div>
     </div>
 </div>
 
-<!-- Bootstrap 5.3 JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+        const input = document.getElementById('passwordInput');
+        const icon = document.getElementById('togglePasswordIcon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+</script>
 </body>
 </html>

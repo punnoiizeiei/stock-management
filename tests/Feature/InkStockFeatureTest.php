@@ -136,6 +136,13 @@ class InkStockFeatureTest extends TestCase
             'stock_before' => 5,
             'stock_after' => 3,
         ]);
+
+        // Guest can view printable slip
+        $tx = InkTransaction::where('ink_id', $ink->id)->firstOrFail();
+        $slipRes = $this->get(route('transactions.show', $tx));
+        $slipRes->assertStatus(200);
+        $slipRes->assertSee($tx->transaction_code);
+        $slipRes->assertSee('นายสมชาย พนักงานทั่วไป');
     }
 
     public function test_cannot_disburse_more_than_available_stock(): void
