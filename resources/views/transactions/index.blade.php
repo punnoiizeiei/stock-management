@@ -31,15 +31,15 @@
 <!-- Search & Filters -->
 <div class="card p-3 mb-4">
     <form action="{{ route('transactions.index') }}" method="GET" class="row g-2 align-items-end">
-        <div class="col-md-4 col-lg-3">
+        <div class="col-12 col-md-6 col-lg-4">
             <label class="form-label small fw-semibold text-muted mb-1">ค้นหาทั่วไป</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="เลขที่, ชื่อผู้เบิก, PO...">
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="เลขที่, ชื่อผู้เบิก, PO, เครื่องพิมพ์...">
             </div>
         </div>
 
-        <div class="col-6 col-md-4 col-lg-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label class="form-label small fw-semibold text-muted mb-1">ประเภทรายการ</label>
             <select name="type" class="form-select form-select-sm">
                 <option value="">-- ทั้งหมด --</option>
@@ -48,7 +48,7 @@
             </select>
         </div>
 
-        <div class="col-6 col-md-4 col-lg-2">
+        <div class="col-6 col-md-3 col-lg-3">
             <label class="form-label small fw-semibold text-muted mb-1">รุ่นหมึก</label>
             <select name="ink_id" class="form-select form-select-sm">
                 <option value="">-- ทุกรุ่น --</option>
@@ -60,7 +60,7 @@
             </select>
         </div>
 
-        <div class="col-md-4 col-lg-2">
+        <div class="col-12 col-md-4 col-lg-3">
             <label class="form-label small fw-semibold text-muted mb-1">แผนก / ฝ่าย</label>
             <select name="department_id" class="form-select form-select-sm">
                 <option value="">-- ทุกแผนก --</option>
@@ -72,20 +72,25 @@
             </select>
         </div>
 
-        <div class="col-md-8 col-lg-3">
-            <label class="form-label small fw-semibold text-muted mb-1">ช่วงวันที่ทำรายการ</label>
-            <div class="d-flex gap-1">
-                <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm" title="ตั้งแต่วันที่">
-                <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm" title="ถึงวันที่">
-                <button type="submit" class="btn btn-dark btn-sm px-3" title="กรองข้อมูล">
-                    <i class="bi bi-funnel"></i>
-                </button>
-                @if(request()->hasAny(['search', 'type', 'ink_id', 'department_id', 'date_from', 'date_to']))
-                    <a href="{{ route('transactions.index') }}" class="btn btn-light btn-sm border" title="ล้างตัวกรอง">
-                        <i class="bi bi-x-lg"></i>
-                    </a>
-                @endif
-            </div>
+        <div class="col-6 col-md-3 col-lg-3">
+            <label class="form-label small fw-semibold text-muted mb-1">ตั้งแต่วันที่</label>
+            <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-3">
+            <label class="form-label small fw-semibold text-muted mb-1">ถึงวันที่</label>
+            <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-12 col-md-2 col-lg-6 d-flex justify-content-md-end gap-2">
+            <button type="submit" class="btn btn-dark btn-sm px-3 text-nowrap">
+                <i class="bi bi-funnel me-1"></i> กรองข้อมูล
+            </button>
+            @if(request()->hasAny(['search', 'type', 'ink_id', 'department_id', 'date_from', 'date_to']))
+                <a href="{{ route('transactions.index') }}" class="btn btn-light btn-sm border px-3 text-nowrap" title="ล้างตัวกรอง">
+                    <i class="bi bi-x-lg me-1"></i> ล้างค่า
+                </a>
+            @endif
         </div>
     </form>
 </div>

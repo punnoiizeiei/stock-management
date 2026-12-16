@@ -26,13 +26,13 @@
 <!-- Filter & Search Bar -->
 <div class="card p-3 mb-4">
     <form action="{{ route('inks.index') }}" method="GET" class="row g-2 align-items-center">
-        <div class="col-md-5">
+        <div class="col-12 col-lg-5">
             <div class="input-group">
                 <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="ค้นหา รหัสหมึก, ยี่ห้อ, รุ่น, เครื่องพิมพ์...">
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <select name="brand" class="form-select">
                 <option value="">-- ยี่ห้อทั้งหมด --</option>
                 @foreach($brands as $b)
@@ -40,7 +40,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <select name="status" class="form-select">
                 <option value="">-- ทุกสถานะ --</option>
                 <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>ปกติ</option>
@@ -48,8 +48,8 @@
                 <option value="out" {{ request('status') == 'out' ? 'selected' : '' }}>หมดสต็อก</option>
             </select>
         </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-dark flex-grow-1">
+        <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark flex-grow-1 text-nowrap">
                 <i class="bi bi-funnel me-1"></i> กรอง
             </button>
             @if(request('search') || request('brand') || request('status'))

@@ -21,7 +21,7 @@
 <!-- Filters -->
 <div class="card bg-white p-3 mb-4">
     <form action="{{ route('users.index') }}" method="GET" class="row g-2 align-items-center">
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="input-group">
                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="ค้นหา ชื่อ, อีเมล...">
@@ -42,9 +42,9 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-1 d-flex gap-1">
-            <button type="submit" class="btn btn-dark w-100" title="กรองข้อมูล">
-                <i class="bi bi-funnel"></i>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark flex-grow-1 text-nowrap" title="กรองข้อมูล">
+                <i class="bi bi-funnel me-1"></i> กรอง
             </button>
             @if(request()->hasAny(['search', 'role', 'department_id']))
                 <a href="{{ route('users.index') }}" class="btn btn-light border" title="ล้าง">
