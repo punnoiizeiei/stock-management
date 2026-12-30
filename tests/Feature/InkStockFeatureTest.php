@@ -309,7 +309,7 @@ class InkStockFeatureTest extends TestCase
         $this->assertEquals(2, $crg325->current_stock);
         $this->assertEquals('กล่อง', $crg325->unit);
 
-        $this->assertEquals(10, Ink::count());
+        $this->assertEquals(14, Ink::count());
         $this->assertDatabaseHas('inks', ['code' => 'COLORFLY-TN2360-2380', 'current_stock' => 2]);
         $this->assertDatabaseHas('inks', ['code' => 'WISE-W1107A', 'current_stock' => 4]);
         $this->assertDatabaseHas('inks', ['code' => 'COLORFLY-DR1050-1000', 'type' => 'Drum Unit (ชุดดรัม)', 'current_stock' => 4]);
@@ -318,6 +318,10 @@ class InkStockFeatureTest extends TestCase
         $this->assertDatabaseHas('inks', ['code' => 'WISE-W1110-1112A', 'current_stock' => 4]);
         $this->assertDatabaseHas('inks', ['code' => 'COLORFLY-CF279A', 'current_stock' => 5]);
         $this->assertDatabaseHas('inks', ['code' => 'HERO-DR2255', 'type' => 'Drum Unit (ชุดดรัม)', 'current_stock' => 2]);
+        $this->assertDatabaseHas('inks', ['code' => 'BROTHER-BTD60BK', 'brand' => 'Brother', 'current_stock' => 2, 'unit' => 'ขวด']);
+        $this->assertDatabaseHas('inks', ['code' => 'BROTHER-BT5000C', 'brand' => 'Brother', 'current_stock' => 2, 'unit' => 'ขวด']);
+        $this->assertDatabaseHas('inks', ['code' => 'BROTHER-BT5000M', 'brand' => 'Brother', 'current_stock' => 2, 'unit' => 'ขวด']);
+        $this->assertDatabaseHas('inks', ['code' => 'BROTHER-BT5000Y', 'brand' => 'Brother', 'current_stock' => 2, 'unit' => 'ขวด']);
 
         // Simulate stock change and re-seed: existing stock must remain preserved
         $ink->update(['current_stock' => 1]);
